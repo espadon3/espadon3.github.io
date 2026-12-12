@@ -12,7 +12,7 @@
 .panel{display:none}
 .panel[data-active]{display:block}
 .country-h1,.article-h1{font:600 clamp(34px,6vw,58px)/1.1 "Playfair Display",Georgia,serif;color:#142c45;margin:12px 0 14px}
-.country-lead{max-width:760px;color:#4c5a66;font-size:15px;line-height:1.85;margin:0 0 14px}
+.country-lead{max-width:760px;color:#4c5a66;font-size:15px;line-height:1.85;margin:0 0 14px}.contact-mail{margin:2px 0 20px}.contact-mail a{display:inline-block;font:600 22px/1.4 "Playfair Display",Georgia,serif;color:var(--navy);border-bottom:2px solid var(--gold);word-break:break-word}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:26px 0 34px;padding:0;list-style:none}
 .facts li{background:var(--paper);border:1px solid var(--line);padding:14px 16px}
 .facts span{display:block;font-size:10px;letter-spacing:.1em;color:#7b858d;text-transform:uppercase}
