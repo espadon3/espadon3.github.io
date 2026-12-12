@@ -60,6 +60,7 @@
 
 /* --- Bloc de connexion Pi : invisible tant qu'il est desactive dans auth.js --- */
 .pi-auth{background:var(--paper);border-top:1px solid var(--line)}
+.pi-auth [hidden]{display:none!important}
 .pi-auth-inner{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:24px 0}
 .pi-auth-title{font:600 18px "Playfair Display",Georgia,serif;color:var(--navy);margin:0}
 .pi-auth-btn{flex:none}
