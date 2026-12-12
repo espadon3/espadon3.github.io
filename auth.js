@@ -22,6 +22,7 @@ const PI_AUTH_ENABLED = false; /* <-- then set this to true */
 
 const PI_SDK_URL = "https://sdk.minepi.com/pi-sdk.js";
 const PI_UID_KEY = "maghreb-pi-uid";
+const PI_NAME_KEY = "maghreb-pi-name";
 
 (function () {
   if (!PI_AUTH_ENABLED || !BACKEND_URL) return;
@@ -44,8 +45,14 @@ const PI_UID_KEY = "maghreb-pi-uid";
   function storedUid() {
     try { return localStorage.getItem(PI_UID_KEY) || ""; } catch (e) { return ""; }
   }
-  function storeUid(uid) {
-    try { localStorage.setItem(PI_UID_KEY, uid); } catch (e) {}
+  function storedName() {
+    try { return localStorage.getItem(PI_NAME_KEY) || ""; } catch (e) { return ""; }
+  }
+  function storeUid(uid, username) {
+    try {
+      localStorage.setItem(PI_UID_KEY, uid);
+      if (username) localStorage.setItem(PI_NAME_KEY, username);
+    } catch (e) {}
   }
   function inPiBrowser() {
     return /PiBrowser/i.test(navigator.userAgent || "");
@@ -128,7 +135,7 @@ const PI_UID_KEY = "maghreb-pi-uid";
     section.hidden = false;
 
     const uid = storedUid();
-    if (uid) { showSignedIn(section, ""); return; }
+    if (uid) { showSignedIn(section, storedName()); return; }
 
     if (!inPiBrowser()) { showBrowserOnly(section); relabel(); return; }
 
@@ -146,7 +153,7 @@ const PI_UID_KEY = "maghreb-pi-uid";
             return verifyWithBackend(token);
           }).then(function (me) {
             if (!me || !me.uid) throw new Error("no uid");
-            storeUid(me.uid);
+            storeUid(me.uid, me.username || "");
             showSignedIn(section, me.username || "");
             relabel();
           }).catch(function () {
