@@ -8,6 +8,11 @@
                          slash, e.g. https://maghreb-hub-auth.moncompte.workers.dev
      2. PI_AUTH_ENABLED  true
 
+   The Pi Browser is detected by user agent: the Pi SDK defines
+   window.Pi in every browser, so window.Pi alone cannot be used
+   for detection. Outside the Pi Browser the SDK is never loaded
+   and the block shows one plain line.
+
    Only the access token is sent to the backend; the site keeps
    the returned uid in localStorage and nothing else.
    ============================================================ */
@@ -41,6 +46,9 @@ const PI_UID_KEY = "maghreb-pi-uid";
   }
   function storeUid(uid) {
     try { localStorage.setItem(PI_UID_KEY, uid); } catch (e) {}
+  }
+  function inPiBrowser() {
+    return /PiBrowser/i.test(navigator.userAgent || "");
   }
 
   function buildBlock() {
@@ -122,6 +130,8 @@ const PI_UID_KEY = "maghreb-pi-uid";
     const uid = storedUid();
     if (uid) { showSignedIn(section, ""); return; }
 
+    if (!inPiBrowser()) { showBrowserOnly(section); relabel(); return; }
+
     loadSdk().then(function (Pi) {
       return Pi.init({ version: "2.0", sandbox: false }).then(function () {
         const btn = section.querySelector(".pi-auth-btn");
@@ -130,7 +140,7 @@ const PI_UID_KEY = "maghreb-pi-uid";
         btn.addEventListener("click", function () {
           btn.disabled = true;
           if (err) err.hidden = true;
-          Pi.authenticate(["username"], onIncompletePaymentFound).then(function (auth) {
+          Pi.authenticate(["username", "payments"], onIncompletePaymentFound).then(function (auth) {
             const token = auth && auth.accessToken;
             if (!token) throw new Error("no access token");
             return verifyWithBackend(token);
