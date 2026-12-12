@@ -25,7 +25,7 @@
    ============================================================ */
 
 const BACKEND_URL = "";        /* <-- one line to change when the Worker is live */
-const PI_AUTH_ENABLED = false; /* <-- then set this to true */
+const PI_AUTH_ENABLED = true;  /* enabled: Mainnet app verified on espadon3.github.io */
 
 const PI_SDK_URL = "https://sdk.minepi.com/pi-sdk.js";
 const PI_ME_URL = "https://api.minepi.com/v2/me";
