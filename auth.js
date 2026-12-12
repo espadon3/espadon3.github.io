@@ -13,19 +13,27 @@
    for detection. Outside the Pi Browser the SDK is never loaded
    and the block shows one plain line.
 
-   Only the access token is sent to the backend; the site keeps
-   the returned uid in localStorage and nothing else.
+   Verification has two modes, chosen by BACKEND_URL alone:
+     - BACKEND_URL empty  -> the page calls https://api.minepi.com/v2/me
+                             directly with the token (no server needed).
+     - BACKEND_URL set    -> the page POSTs the token to the Cloudflare
+                             Worker maghreb-hub-auth, which calls /v2/me.
+   Setting BACKEND_URL later is a drop-in upgrade, no other change.
+
+   The site keeps the returned uid and username in localStorage,
+   display only; the access token is never stored.
    ============================================================ */
 
 const BACKEND_URL = "";        /* <-- one line to change when the Worker is live */
 const PI_AUTH_ENABLED = false; /* <-- then set this to true */
 
 const PI_SDK_URL = "https://sdk.minepi.com/pi-sdk.js";
+const PI_ME_URL = "https://api.minepi.com/v2/me";
 const PI_UID_KEY = "maghreb-pi-uid";
 const PI_NAME_KEY = "maghreb-pi-name";
 
 (function () {
-  if (!PI_AUTH_ENABLED || !BACKEND_URL) return;
+  if (!PI_AUTH_ENABLED) return;
 
   function langNow() {
     if (typeof currentLang === "string") return currentLang;
@@ -129,6 +137,20 @@ const PI_NAME_KEY = "maghreb-pi-name";
     });
   }
 
+  function verifyDirect(accessToken) {
+    return fetch(PI_ME_URL, {
+      method: "GET",
+      headers: { Authorization: "Bearer " + accessToken, Accept: "application/json" }
+    }).then(function (res) {
+      if (!res.ok) throw new Error("me " + res.status);
+      return res.json();
+    });
+  }
+
+  function verifyToken(accessToken) {
+    return BACKEND_URL ? verifyWithBackend(accessToken) : verifyDirect(accessToken);
+  }
+
   function start() {
     const section = buildBlock();
     relabel();
@@ -150,7 +172,7 @@ const PI_NAME_KEY = "maghreb-pi-name";
           Pi.authenticate(["username", "payments"], onIncompletePaymentFound).then(function (auth) {
             const token = auth && auth.accessToken;
             if (!token) throw new Error("no access token");
-            return verifyWithBackend(token);
+            return verifyToken(token);
           }).then(function (me) {
             if (!me || !me.uid) throw new Error("no uid");
             storeUid(me.uid, me.username || "");
